@@ -1,0 +1,13 @@
+
+{
+  "name": "انضباط السادس",
+  "short_name": "انضباط السادس",
+  "description": "نظام متابعة انضباط طلاب الصف السادس",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#17365d"
+}
