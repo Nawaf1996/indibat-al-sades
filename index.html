@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173b63">
+<title>انضباط السادس</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f9;color:#1c2938;font-family:Arial,sans-serif}
+header{background:#173b63;color:white;padding:22px 16px;text-align:center}
+header h1{margin:0 0 7px;font-size:25px}
+nav{display:flex;overflow:auto;background:white;padding:8px;gap:6px;position:sticky;top:0;z-index:2}
+nav button{white-space:nowrap;border:0;background:#e8eef5;padding:11px 14px;border-radius:9px;color:#173b63;font-weight:bold}
+nav button.active{background:#173b63;color:white}
+main{max-width:850px;margin:auto;padding:14px}
+section{display:none}
+section.active{display:block}
+.card{background:white;padding:16px;border-radius:13px;margin:12px 0;box-shadow:0 2px 8px #142b4410}
+h2{font-size:20px;color:#173b63;margin-top:4px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ccd5df;border-radius:8px;margin:6px 0 12px;font-size:16px;background:white}
+button.action{background:#176b55;color:white;border:0;padding:12px 16px;border-radius:8px;font-size:15px;font-weight:bold;margin:4px 0}
+button.danger{background:#a93434}
+button.secondary{background:#e8eef5;color:#173b63}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.stat{background:#edf3fa;padding:14px;border-radius:10px;text-align:center}
+.stat strong{display:block;font-size:25px;color:#173b63}
+.item{padding:12px 4px;border-bottom:1px solid #e5e9ef}
+.small{color:#68788a;font-size:13px}
+.good{color:#13734e;font-weight:bold}
+.bad{color:#b52e36;font-weight:bold}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:right;padding:10px;border-bottom:1px solid #e5e9ef}
+th{background:#edf3fa}
+</style>
+</head>
+<body>
+<header>
+<h1>انضباط السادس</h1>
+<div>نظام متابعة الانضباط والسلوك الطلابي</div>
+</header>
+
+<nav>
+<button class="active" onclick="show('home',this)">الرئيسية</button>
+<button onclick="show('students',this)">الطلاب</button>
+<button onclick="show('events',this)">تسجيل واقعة</button>
+<button onclick="show('honor',this)">لوحة الشرف</button>
+<button onclick="show('records',this)">السجل</button>
+<button onclick="show('backup',this)">النسخ والإعدادات</button>
+</nav>
+
+<main>
+<section id="home" class="active">
+<div class="card">
+<h2>لوحة المتابعة</h2>
+<div class="grid">
+<div class="stat"><strong id="countStudents">0</strong>عدد الطلاب</div>
+<div class="stat"><strong id="countEvents">0</strong>عدد الوقائع</div>
+<div class="stat"><strong id="countClasses">5</strong>الفصول</div>
+</div>
+</div>
+<div class="card">
+<h2>ملخص النظام</h2>
+<p>الرصيد الابتدائي لكل طالب: <b>100 نقطة</b>.</p>
+<p>تُضاف النقاط وتُخصم حسب نوع الواقعة والإعدادات.</p>
+<p class="small">البيانات تحفظ على هذا الجهاز. احتفظ بنسخة احتياطية بشكل دوري.</p>
+</div>
+</section>
+
+<section id="students">
+<div class="card">
+<h2>إضافة طالب</h2>
+<label>اسم الطالب</label>
+<input id="studentName" placeholder="اكتب اسم الطالب">
+<label>الفصل</label>
+<select id="studentClass"></select>
+<button class="action" onclick="addStudent()">إضافة الطالب</button>
+</div>
+<div class="card">
+<h2>قائمة الطلاب</h2>
+<input id="studentSearch" placeholder="ابحث عن طالب..." oninput="renderStudents()">
+<div id="studentList"></div>
+</div>
+</section>
+
+<section id="events">
+<div class="card">
+<h2>تسجيل واقعة جديدة</h2>
+<label>الطالب</label>
+<select id="eventStudent"></select>
+<label>نوع الواقعة</label>
+<select id="eventType">
+<option value="morning">تأخير صباحي</option>
+<option value="between">تأخير بين الحصص</option>
+<option value="break">تأخير بعد الفرصة</option>
+<option value="negative">سلوك سلبي داخل الفصل</option>
+<option value="positive">سلوك إيجابي داخل الفصل</option>
+<option value="other">واقعة أخرى</option>
+</select>
+<label>التاريخ</label>
+<input id="eventDate" type="date">
+<label>ملاحظات</label>
+<textarea id="eventNote" rows="2" placeholder="تفاصيل الواقعة (اختياري)"></textarea>
+<button class="action" onclick="addEvent()">حفظ الواقعة وتحديث الرصيد</button>
+</div>
+</section>
+
+<section id="honor">
+<div class="card">
+<h2>لوحة الشرف - أفضل خمسة طلاب</h2>
+<p class="small">الترتيب حسب الرصيد الكلي منذ بداية استخدام البرنامج، من جميع الفصول.</p>
+<label>الشهر المراد حفظ نتائجه</label>
+<input id="honorMonth" type="month">
+<button class="action" onclick="saveHonor()">حفظ أو تحديث لوحة هذا الشهر</button>
+<div id="honorList"></div>
+</div>
+<div class="card">
+<h2>سجل لوحات الشرف السابقة</h2>
+<div id="honorHistory"></div>
+</div>
+</section>
+
+<section id="records">
+<div class="card">
+<h2>سجل الوقائع</h2>
+<label>عرض حسب الفصل</label>
+<select id="recordClass" onchange="renderRecords()">
+<option value="all">جميع الفصول</option>
+</select>
+<div id="recordList"></div>
+</div>
+</section>
+
+<section id="backup">
+<div class="card">
+<h2>إعدادات النقاط</h2>
+<p class="small">يمكنك تعديل قيمة الخصم أو الإضافة لكل نوع من الوقائع.</p>
+<div id="settingsFields"></div>
+<button class="action" onclick="saveSettings()">حفظ إعدادات النقاط</button>
+</div>
+<div class="card">
+<h2>النسخ الاحتياطي والاستعادة</h2>
+<p>نزّل نسخة احتياطية واحتفظ بها في تطبيق «الملفات» على الآيباد.</p>
+<button class="action" onclick="backup()">تنزيل نسخة احتياطية</button>
+<label>استعادة نسخة احتياطية JSON</label>
+<input type="file" id="restoreFile" accept=".json,application/json">
+<button class="action secondary" onclick="restore()">استعادة البيانات</button>
+</div>
+<div class="card">
+<h2>العام الدراسي</h2>
+<p class="small">الأرشفة تحفظ نسخة من بيانات العام الحالي. لا تحذف بياناتك إلا بعد التأكد من النسخة.</p>
+<button class="action secondary" onclick="archiveYear()">أرشفة العام الدراسي الحالي</button>
+<div id="archives"></div>
+</div>
+<div class="card">
+<h2>الفصول</h2>
+<div id="classList"></div>
+<label>إضافة فصل</label>
+<input id="newClass" placeholder="اسم الفصل، مثال: 6/أ">
+<button class="action" onclick="addClass()">إضافة فصل</button>
+</div>
+</section>
+</main>
+
+<script>
+const KEY='indibat_grade6_data_v1';
+const defaultSettings={morning:-2,between:-1,break:-2,negative:-3,positive:2,other:-1};
+const labels={morning:'تأخير صباحي',between:'تأخير بين الحصص',break:'تأخير بعد الفرصة',negative:'سلوك سلبي',positive:'سلوك إيجابي',other:'واقعة أخرى'};
+function fresh(){return {classes:['السادس أ','السادس ب','السادس ج','السادس د','السادس هـ'],students:[],events:[],settings:{...defaultSettings},honors:[],archives:[]}}
+let data;
+try{data=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){data=fresh()}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function show(id,btn){document.querySelectorAll('main section').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');renderAll()}
+function balance(id){return 100+data.events.filter(e=>e.studentId===id).reduce((n,e)=>n+e.points,0)}
+function addStudent(){
+let name=document.getElementById('studentName').value.trim(),cls=document.getElementById('studentClass').value;
+if(!name)return alert('اكتب اسم الطالب أولاً');
+if(data.students.some(s=>s.name===name&&s.className===cls))return alert('الطالب مسجل مسبقاً في هذا الفصل');
+data.students.push({id:crypto.randomUUID(),name,className:cls,created:new Date().toISOString()});
+document.getElementById('studentName').value='';save();
+}
+function addEvent(){
+let id=document.getElementById('eventStudent').value,type=document.getElementById('eventType').value,date=document.getElementById('eventDate').value;
+if(!id)return alert('أضف طالباً أولاً');
+if(!date)return alert('حدد تاريخ الواقعة');
+data.events.push({id:crypto.randomUUID(),studentId:id,type,date,note:document.getElementById('eventNote').value.trim(),points:Number(data.settings[type])});
+document.getElementById('eventNote').value='';save();alert('تم تسجيل الواقعة وتحديث الرصيد');
+}
+function renderStudents(){
+let q=(document.getElementById('studentSearch')?.value||'').trim(),list=data.students.filter(s=>s.name.includes(q));
+document.getElementById('studentList').innerHTML=list.length?list.map(s=>`<div class="item"><b>${esc(s.name)}</b> — ${esc(s.className)}<br><span class="small">الرصيد: <b>${balance(s.id)}</b> نقطة</span><br><button class="action danger" onclick="deleteStudent('${s.id}')">حذف</button></div>`).join(''):'لا يوجد طلاب مسجلون';
+}
+function deleteStudent(id){if(!confirm('حذف الطالب وجميع الوقائع المرتبطة به؟'))return;data.students=data.students.filter(s=>s.id!==id);data.events=data.events.filter(e=>e.studentId!==id);save()}
+function renderRecords(){
+let cls=document.getElementById('recordClass')?.value||'all',ev=[...data.events].reverse().filter(e=>{let s=data.students.find(x=>x.id===e.studentId);return s&&(cls==='all'||s.className===cls)});
+document.getElementById('recordList').innerHTML=ev.length?ev.map(e=>{let s=data.students.find(x=>x.id===e.studentId);return `<div class="item"><b>${esc(s.name)}</b> — ${esc(s.className)}<br>${labels[e.type]||e.type} — ${esc(e.date)} <span class="${e.points>=0?'good':'bad'}">${e.points>0?'+':''}${e.points} نقطة</span>${e.note?'<br><span class="small">'+esc(e.note)+'</span>':''}<br><button class="action danger" onclick="deleteEvent('${e.id}')">حذف الواقعة</button></div>`}).join(''):'لا توجد وقائع مسجلة';
+}
+function deleteEvent(id){if(!confirm('حذف هذه الواقعة؟'))return;data.events=data.events.filter(e=>e.id!==id);save()}
+function ranking(){return [...data.students].map(s=>({...s,score:balance(s.id)})).sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name,'ar')).slice(0,5)}
+function renderHonor(){
+let top=ranking();
+document.getElementById('honorList').innerHTML=top.length?top.map((s,i)=>`<div class="item"><b>${i+1}. ${esc(s.name)}</b> — ${esc(s.className)} <span class="good">${s.score} نقطة</span></div>`).join(''):'أضف الطلاب لعرض لوحة الشرف';
+document.getElementById('honorHistory').innerHTML=data.honors.length?[...data.honors].reverse().map(h=>`<div class="item"><b>${esc(h.month)}</b><br>${h.top.map((s,i)=>`${i+1}. ${esc(s.name)} (${s.score})`).join(' — ')}</div>`).join(''):'لم تحفظ لوحات سابقة';
+}
+function saveHonor(){
+let month=document.getElementById('honorMonth').value;if(!month)return alert('اختر الشهر أولاً');
+let entry={month,top:ranking().map(s=>({name:s.name,className:s.className,score:s.score}))},idx=data.honors.findIndex(h=>h.month===month);
+if(idx>=0)data.honors[idx]=entry;else data.honors.push(entry);
+save();alert('تم حفظ لوحة الشرف لهذا الشهر');
+}
+function renderSettings(){document.getElementById('settingsFields').innerHTML=Object.keys(labels).map(k=>`<label>${labels[k]} (النقاط، السالب للخصم)</label><input type="number" id="setting_${k}" value="${data.settings[k]}">`).join('')}
+function saveSettings(){Object.keys(labels).forEach(k=>data.settings[k]=Number(document.getElementById('setting_'+k).value)||0);save();alert('تم حفظ إعدادات النقاط')}
+function backup(){
+let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');
+a.href=URL.createObjectURL(blob);a.download='نسخة-انضباط-السادس-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);
+}
+function restore(){
+let f=document.getElementById('restoreFile').files[0];if(!f)return alert('اختر ملف النسخة الاحتياطية');
+let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.students||!d.events||!d.classes)throw Error();if(!confirm('سيتم استبدال البيانات الحالية بالنسخة المختارة. هل أنت متأكد؟'))return;data=d;save();alert('تمت استعادة البيانات')}catch(e){alert('الملف غير صالح أو ليس نسخة احتياطية من البرنامج')}};r.readAsText(f);
+}
+function archiveYear(){if(!confirm('حفظ نسخة أرشيفية من بيانات العام الحالي؟'))return;data.archives.push({date:new Date().toISOString(),data:JSON.parse(JSON.stringify(data))});save();alert('تم حفظ الأرشيف')}
+function addClass(){let c=document.getElementById('newClass').value.trim();if(!c)return alert('اكتب اسم الفصل');if(data.classes.includes(c))return alert('الفصل موجود مسبقاً');data.classes.push(c);document.getElementById('newClass').value='';save()}
+function renderAll(){
+let opts=data.classes.map(c=>`<option>${esc(c)}</option>`).join('');
+document.getElementById('studentClass').innerHTML=opts;
+document.getElementById('recordClass').innerHTML='<option value="all">جميع الفصول</option>'+opts;
+document.getElementById('eventStudent').innerHTML=data.students.map(s=>`<option value="${s.id}">${esc(s.name)} — ${esc(s.className)}</option>`).join('');
+document.getElementById('countStudents').textContent=data.students.length;
+document.getElementById('countEvents').textContent=data.events.length;
+document.getElementById('countClasses').textContent=data.classes.length;
+renderStudents();renderRecords();renderHonor();renderSettings();
+document.getElementById('classList').innerHTML=data.classes.map(c=>`<div class="item">${esc(c)}</div>`).join('');
+document.getElementById('archives').innerHTML=data.archives.map((a,i)=>`<div class="item">أرشيف ${i+1} — ${new Date(a.date).toLocaleDateString('ar')}</div>`).join('');
+}
+document.getElementById('eventDate').value=new Date().toISOString().slice(0,10);
+document.getElementById('honorMonth').value=new Date().toISOString().slice(0,7);
+renderAll();
+</script>
+</body>
+</html>
